@@ -8,6 +8,8 @@ OUTPUT_LIST_FILE="${CONFIG_DIR}/device_list_tank.conf" # reserved for upgrade pa
 OUTPUT_FILE_SLOG_LAYOUT="${CONFIG_DIR}/slog-layout.conf"
 source "${MASTER_LIST}"
 
+# Set backtitle for the isntaller
+BACKTITLE="Nordix Installer"
 
 clear
 leave() {
@@ -20,7 +22,6 @@ leave() {
     exit 1
 }
 
-BACKTITLE="Nordix Installer"
 
 handle_interrupt() {
     dialog --clear \

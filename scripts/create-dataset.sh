@@ -50,18 +50,6 @@ nordix/opt
 
 sleep 0.5
 
-# Create tmp dataset
-zfs create -o mountpoint=/tmp \
--o canmount=on \
--o recordsize=64k \
--o setuid=off \
--o devices=off \
--o logbias=throughput \
--o primarycache=all \
- nordix/tmp
-
-sleep 0.5
-
 # Create Home dataset
 zfs create -o mountpoint=/home \
 -o canmount=on \
@@ -310,7 +298,6 @@ DATASET_ARRAY=(
     "nordix/var/log"
     "nordix/var/tmp"
     "nordix/opt"
-    "nordix/tmp"
 )
 
 # check if all dataset have successfully been created, run create_dataset

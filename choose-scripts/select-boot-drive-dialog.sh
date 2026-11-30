@@ -68,7 +68,7 @@ if dialog --clear \
             --backtitle "$BACKTITLE" \
             --no-cancel \
             --colors --color-mode 2 \
-            --title "🐧Select Boot Drive🐧" \
+            --title "Select Boot Drive" \
             --menu "The selected device will be used exclusively for Zfsbootmenu and cannot be used as a system device." 0 0 0 "${menu_args[@]}" 2>&1 >/dev/tty)
 
         ret=$?
@@ -84,14 +84,10 @@ if dialog --clear \
 
         if dialog --clear \
             --backtitle "$BACKTITLE" \
-            --title "🐧Confirm Selection🐧" \
+            --title "Confirm Selection" \
             --yesno "Confirm selected drives: $selected_boot_drive?" 0 0 2>&1 >/dev/tty; then
             break
         fi
-        if [ $? -ne 0 ]; then
-              # användaren tryckte Esc/Cancel -> börja om
-              continue
-          fi
     done
 
     # Write selected by-id to new config

@@ -56,13 +56,13 @@ if [[ "${SLOG_LAYOUT}" == slog-single || "${SLOG_LAYOUT}" == slog-stripe || "${S
   done < "$SLOG_DEVICES"
   case "$SLOG_LAYOUT" in
     slog-single)
-      zpool add -f -o logbias=latency "$ZPOOL_NAME" log "${dev_args[0]}"
+      zpool add -f -o logbias=throughput "$ZPOOL_NAME" log "${dev_args[0]}"
       ;;
     slog-stripe)
-      zpool add -f -o logbias=latency "$ZPOOL_NAME" log "${dev_args[@]}"
+      zpool add -f -o logbias=throughput "$ZPOOL_NAME" log "${dev_args[@]}"
       ;;
     slog-mirror)
-      zpool add -f -o logbias=latency "$ZPOOL_NAME" log mirror "${dev_args[@]}"
+      zpool add -f -o logbias=throughput "$ZPOOL_NAME" log mirror "${dev_args[@]}"
       ;;
   esac
 fi
