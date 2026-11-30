@@ -99,7 +99,7 @@ CONTINENT_NAME="NORTH_AMERICA_INCL_CENTRAL_AMERICA_AND_CARIBBEAN" ;;
             ret=$?
 
             if [ $ret -ne 0 ]; then
-                break
+                break 2
             fi
 
             SELECTED_LOCALE="${lang_opts[$((sel_idx-1))]}"
@@ -113,7 +113,7 @@ CONTINENT_NAME="NORTH_AMERICA_INCL_CENTRAL_AMERICA_AND_CARIBBEAN" ;;
             dialog --clear \
             --backtitle "$BACKTITLE" \
             --title "Locale" \
-            --msgbox "Locale selected: ${SELECTED_LOCALE} moving on to next step..." 6 60
+            --msgbox "Locale selected: ${SELECTED_LOCALE} moving on to next step..." 8 60
             exit 0
         done
     fi
