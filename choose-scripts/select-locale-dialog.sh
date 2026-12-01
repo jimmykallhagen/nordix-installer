@@ -60,8 +60,7 @@ while true; do
         "Africa")                                                CONTINENT_NAME="AFRICA" ;;
         "Asia")                                                  CONTINENT_NAME="ASIA" ;;
         "Europe")                                                CONTINENT_NAME="EUROPE" ;;
-        "North America Including Central America and Caribbean")
-CONTINENT_NAME="NORTH_AMERICA_INCL_CENTRAL_AMERICA_AND_CARIBBEAN" ;;
+        "North America Including Central America and Caribbean") CONTINENT_NAME="NORTH_AMERICA_INCL_CENTRAL_AMERICA_AND_CARIBBEAN" ;;
         "South America")                                         CONTINENT_NAME="SOUTH_AMERICA" ;;
         "Oceania")                                               CONTINENT_NAME="OCEANIA" ;;
         "Other International (Esperanto, Syriac, Toki Pona)")    CONTINENT_NAME="OTHER_INTERNATIONAL" ;;
@@ -98,22 +97,20 @@ CONTINENT_NAME="NORTH_AMERICA_INCL_CENTRAL_AMERICA_AND_CARIBBEAN" ;;
             --stdout --menu "Press Enter to choose" 25 70 15 "${menu_args[@]}")
             ret=$?
 
+            # Cancel i språkmenyn -> tillbaka till continent
             if [ $ret -ne 0 ]; then
-                break 2
+                break
             fi
 
             SELECTED_LOCALE="${lang_opts[$((sel_idx-1))]}"
 
+            # Användaren valde "Back to continent" -> tillbaka till continent
             if [ "$SELECTED_LOCALE" = "Back to continent" ]; then
                 break
             fi
 
             case_locale
             echo "LOCALE=\"$_LOCALE\"" > "${OUTPUT_FILE}"
-            dialog --clear \
-            --backtitle "$BACKTITLE" \
-            --title "Locale" \
-            --msgbox "Locale selected: ${SELECTED_LOCALE} moving on to next step..." 8 60
             exit 0
         done
     fi

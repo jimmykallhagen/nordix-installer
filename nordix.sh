@@ -327,7 +327,7 @@ fi
 ##======================================================##
 
 ######################- PART2 -###########################
-# GPU - RAM - SIZE - DESKTOP INFO #
+# GPU - RAM - SIZE #
 
 ##======================================================##
 #-----------------#
@@ -352,63 +352,6 @@ fi
     "${SELECT_GPU}"
     # Source the GPU varible
    source "${SCRIPT_DIR}/config/gpu.conf"
-
-##======================================================##
-#---------------------#
-# Desktop environment #
-#---------------------#
-
-            dialog --clear \
-                    --colors --color-mode 2 \
-                    --backtitle "${BACKTITLE}" \
-                    --title "\ZbDestop Environment" \
-                    --msgbox "
-\Zb\Z4Nordix desktop environments
-\Zb\Z4Umbreil with Noctalia shell
- " 10 38
-
-            # short info on umbriel
-            dialog --clear \
-                    --colors --color-mode 2 \
-                    --backtitle "${BACKTITLE}" \
-                    --title "\ZbDestop Environment" \
-                    --msgbox "
-\Zb\Z4Umbreil:
-\Zb\Z3Gives you a smooth, modern, solid tiling window manager experience
-\Zb\Z3With beautifully blurr, animations, themes and more.
-
-\Zb\Z4Layouts:
-\Zb\Z3- Scrolling
-\Zb\Z3- Master
-\Zb\Z3- Dwindle
-
-\Zb\Z3For those who like a more original desktop environment
-\Zb\Z3with traditional floating windows (Stacking windows).
-\Zb\Z3Nordix has developed a small script tied to a keybind
-\Zb\Z3to seamlessly switch to a floating window environment.
-" 19 70
-
-             # short info about noctalia shell
-            dialog --clear \
-                    --colors --color-mode 2 \
-                    --backtitle "${BACKTITLE}" \
-                    --title "\ZbDestop Environment" \
-                    --msgbox "
-\Zb\Z4Noctalia shell:
-\Zb\Z3Gives you a modern desktop experience
-\Zb\Z3- Cover all your daily needs
-\Zb\Z3- Set dynamtic themes on your desktop
-\Zb\Z3- Built in plugginsystem with more than 300 pluggins
-\Zb\Z3- Gives you a modern look and fell
-\Zb\Z3- High premium feeling " 15 65
-
-
-
-            dialog --clear \
-                    --colors --color-mode 2 \
-                    --backtitle "${BACKTITLE}" \
-                    --title "\ZbDestop Environment" \
-                    --msgbox "\Zb\Z1 Preconfigured by Nordix" 5 35
 
 ##======================================================##
 #                       Done!                            #
@@ -509,19 +452,21 @@ sleep 0.5
 # Export the zpool and import it into /mnt
 zpool export nordix
 
-# mount the zpool on /mnt (-R) with no mount options (-N),
+# mount the zpool on /mnt (-R) with no mount options (-N), 
+# perhaps not needed but it is better to be safe then sorry here we dont want something be mountet before root
 # mount the dataset is something we need to do manually for controll
 zpool import -R /mnt -N nordix
 sleep 0.5
 zfs mount nordix/ROOT/default
 
-# Give it some time! - perhaps not needed but it is better to be safe then sorry here we dont want something be mountet before root
+# Give it some time!
 sleep 1
 
 # Check if the root dataset is mounted
 if zfs get mounted nordix/ROOT/default | grep yes; then
     continue
 else
+    
   # Try to fix the mount issue
     gum_spin_timer "Hmm, some trubble mounting root dataset, trying to fix it..."
     zpool export nordix
