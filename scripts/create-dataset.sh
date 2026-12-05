@@ -277,45 +277,66 @@ nordix/home/local/steam/shadercache
 
 
 
+# list of the creaded dataset 
 DATASET_ARRAY=(
-    "nordix/home"
-    "nordix/home/local"
-    "nordix/home/local/lutris"
-    "nordix/home/local/steam"
-    "nordix/home/local/steam/shadercache"
-    "nordix/home/local/steam/games"
-    "nordix/home/local/steam/proton"
-    "nordix/home/music"
-    "nordix/home/wine-prefix"
-    "nordix/home/games"
-    "nordix/home/config"
-    "nordix/home/pictures"
-    "nordix/home/videos"
-    "nordix/home/documents"
-    "nordix/home/downloads"
-    "nordix/home/projects"
-    "nordix/var/cache"
-    "nordix/var/log"
-    "nordix/var/tmp"
-    "nordix/opt"
+nordix/home
+nordix/home/config
+nordix/home/documents
+nordix/home/downloads
+nordix/home/games
+nordix/home/local
+nordix/home/local/lutris
+nordix/home/local/steam
+nordix/home/local/steam/games
+nordix/home/local/steam/proton
+nordix/home/local/steam/shadercache
+nordix/home/music
+nordix/home/pictures
+nordix/home/projects
+nordix/home/videos
+nordix/home/wine-prefix
+nordix/opt
+nordix/var/cache
+nordix/var/log
+nordix/var/tmp
 )
 
-# check if all dataset have successfully been created, run create_dataset
-check_dataset_creation() {
-for dataset in "${DATASET_ARRAY[@]}"; do
-    if zfs list "$dataset" | grep MOUNTPOINT; then
-        echo "Dataset $dataset is already created"
+
+validate_zfs_datasets() {
+    # Count the dataset in the array
+    local found=0
+    local expected=${#DATASET_ARRAY[@]}
+
+    # Count creaded dataset
+    for ds in "${DATASET_ARRAY[@]}"; do
+        zfs list -H -o name "$ds" &>/dev/null && ((found++))
+    done
+    
+    # Se if the the counts matches
+    if [[ $found -eq $expected ]]; then
+    # If the count is correct exit here
+        return 0
     else
-        echo "Dataset $dataset is not created, running create_dataset"
-        # run create_dataset if dataset is not created
+
+        # If it missing any dataset, rerun the creation of dataset once more, just to be safe
         create_dataset
+    
+        # recount to check if anything is missing
+        found=0
+        for ds in "${DATASET_ARRAY[@]}"; do
+           zfs list -H -o name "$ds" &>/dev/null && ((found++))
+        done
+
+        # Se if the the counts matches
+        if (( found == expected )); then
+          return 0 
+        else
+            
+       export DATASET_CREATION_FAILED="yes"     
+          return 1 
     fi
-done
+fi
 }
 
-# Mount all datasets
-mount_datasets() {
-    for dataset in "${DATASET_ARRAY[@]}"; do
-        zfs mount "$dataset"
-    done
-}
+
+    

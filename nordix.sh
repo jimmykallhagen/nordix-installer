@@ -272,56 +272,59 @@ fi
 #----------------------#
 
 # -- Check if the zpool have been created
-    if zpool  list -H -o name | grep nordix; then
-        continue
-        else
-        # Export and inport zpool nordix
-        zpool export nordix
-        sleep 1
-        zpool import -f nordix
-        sleep 1
-    fi
+if zpool  list -H -o name | grep nordix; then
+   # Do nothing, just flow through
+   :
+else
+                #-------------------------------------------------------------------------------------#
+                # ERROR handling
+                # Export and inport zpool nordix
+                zpool export nordix
+                sleep 1
+                zpool import -f nordix
+                sleep 1
+                fi
 
-# -- Controll check 2
-    if zpool  list -H -o name | grep nordix; then
-       continue
-    else
-        dialog --clear \
-               --colors --color-mode 2 \
-               --backtitle "ERROR" \
-               --title "\ZB\Z1ZPOOL ERROR" \
-               --msgbox "Cant find any Zpool, trying to import the zpool again..." 5 45
-        # Export and inport zpool nordix
-        zpool export nordix
-        sleep 4   # --- give it some time
-        zpool import -f nordix
-        sleep 4   # --- give it some time
+                # -- Controll check 2
+                if zpool  list -H -o name | grep nordix; then
+                else
+                dialog --clear \
+                       --colors --color-mode 2 \
+                       --backtitle "ERROR" \
+                       --title "\ZB\Z1ZPOOL ERROR" \
+                       --msgbox "Cant find any Zpool, trying to import the zpool again..." 5 45
+                # Export and inport zpool nordix
+                zpool export nordix
+                sleep 4   # --- give it some time
+                zpool import -f nordix
+                sleep 4   # --- give it some time
+                fi
 
-# -- Controll check 3
-    if zpool  list -H -o name | grep nordix; then
-            continue
-        else
-            # tell the user the sad news that we have faild to create the zpool
-            dialog --clear \
-                   --colors --color-mode 2 \
-                   --backtitle "${BACKTITLE}" \
-                   --title "\Zb\Z5Phew close call!" \
-                   --msgbox "Something went wrong with the zpool creation
-                   Please try to diagnose your drives and report the issue to Nordix" 6 45
+                # -- Controll check 3
+                if zpool  list -H -o name | grep nordix; then
+                else
+                # tell the user the sad news that we have faild to create the zpool
+                dialog --clear \
+                       --colors --color-mode 2 \
+                       --backtitle "${BACKTITLE}" \
+                       --title "\Zb\Z5Phew close call!" \
+                       --msgbox "Something went wrong with the zpool creation
+                       Please try to diagnose your drives and report the issue to Nordix" 6 45
+ 
+                if dialog --clear \
+                       --backtitle "$BACKTITLE" \
+                       --title "\Z1\ZbCreate Zpool Yes/no" \
+                       --colors --color-mode 2 \
+                       --yes-label "Reboot" \
+                       --no-label "Poweroff" \
+                       --yesno "Do you want to reboot and try again? if not, the PC will power off" 5 55 2>&1 >/dev/tty ; then
+                   reboot
+                else
+                   poweroff
+                   fi
+                 fi
+                #-------------------------------------------------------------------------------------#
 
-
-            if dialog --clear \
-                --backtitle "$BACKTITLE" \
-                --title "\Z1\ZbCreate Zpool Yes/no" \
-                --colors --color-mode 2 \
-                --yes-label "Reboot" \
-                --no-label "Poweroff" \
-                --yesno "Do you want to reboot and try again? if not, the PC will power off" 5 55 2>&1 >/dev/tty ; then
-                reboot
-            else
-                poweroff
-            fi
-        f
 }
 #______________________________________________________#
 ##======================================================##
@@ -442,9 +445,6 @@ dialog --clear \
 ## So when we temporary mount the nordix/ROOT/default on /mnt, it is in order to just create the rest of the datset
 ## we want this just becuse so we dont mount any other dataset before these ones
 
-# Source to the main creation of the nordix zfs setup
-source "${SCRIPT_DIR}/scripts/create-dataset.sh"
-
 dialog --clear \
 --colors --color-mode 2 \
     --backtitle "$BACKTITLE" \
@@ -492,22 +492,22 @@ sleep 2
 
 # Show this in a progressbox
 } | dialog --clear --colors --color-mode 2\
-    --progressbox --backtitle "$BACKTITLE" \
-    "\Zb\Z44Nordix prepare zpool" 19 70
+    --backtitle "$BACKTITLE" \
+    --progressbox "\Zb\Z4Create parent ZFS dataset" 19 70
 
 #______________________________________________________#
 #------------------------------#
 # mount and create zfs dataset #
 #------------------------------#
 
-# mount the zpool on /mnt (-R) with no mount options (-N), 
+# mount the zpool on /mnt (-R), 
 # perhaps not needed but it is better to be safe then sorry here we dont want something be mountet before root
 # mount the dataset is something we need to do manually for controll
 
 {
       # Import zpool with a temporary mount point at /mnt
       echo "# Import zpool with a temporary mount point at /mnt"
-      zpool import -R /mnt -N nordix
+      zpool import -R /mnt nordix
       sleep 1
       
       # Mount the root dataset: nordix/ROOT/default
@@ -522,36 +522,37 @@ sleep 2
 
           # If nordix/ROOT/default is mounted, continue
           echo "# nordix/ROOT/default is mounted"
-      continue
       else
 
-           # If the dataset nordix/ROOT/default isn't mounted:
-           # Try to fix the mount issue
-           echo "Error: Some trubble mounting root dataset, trying to fix it..."
-           zpool export nordix
-           sleep 2
-           zpool import -R /mnt -N -f nordix
-           sleep 2
-           zfs mount nordix/ROOT/default
-           sleep 2
-    
-           # Check again
-           if zfs get mounted nordix/ROOT/default; then
+               #-------------------------------------------------------------------------------------#
+               #  EROOR handling
+               # If the dataset nordix/ROOT/default isn't mounted:
+               # Try to fix the mount issue
+               echo "Error: Some trubble mounting root dataset, trying to fix it..."
+               zpool export nordix
+               sleep 2
+               zpool import -R /mnt -f nordix
+               sleep 2
+               zfs mount nordix/ROOT/default
+               sleep 2
+      
+               # Check again
+               if zfs get mounted nordix/ROOT/default; then
         
-           # Tell that whe have fixed it
-           echo "# Phew close call, root is mounted!"
-           sleep 1
-         continue
-         else
+               # Tell that whe have fixed it
+               echo "# Phew close call, root is mounted!"
+               sleep 1
+               else
         
-           # Tell that we failed 
-           echo "Error: Failed to mount root dataset..."
-           sleep 0.5
-           echo "Please contact Nordix and report the issue"
-
-           # Set a varible so we can know if the installer should go on or not
-           FAILED_IMPORT=yes
-    fi
+               # Tell that we have failed 
+               echo "Error: Failed to mount root dataset..."
+               sleep 0.5
+               echo "Please contact Nordix and report the issue"
+               sleep 2
+               # Set a varible so we can know if the installer should go on or not
+               FAILED_IMPORT="yes"
+               fi
+               #-------------------------------------------------------------------------------------#
 fi
 
 echo "Done!"
@@ -559,25 +560,107 @@ sleep 2
 
 # Show this in a progressbox
 } | dialog --clear --colors --color-mode 2\
+    --backtitle "$BACKTITLE" \
+    --progressbox "\Zb\Z4Create and mounting nordix/ROOT/default on /mnt " 19 70
+
+                    #-------------------------------------------------------------------------------------#
+                    # ERROR handling
+                    # If we failed to mount nordix/ROOT/defalt: reboot or poweroff
+                    if [[ "$FAILED_IMPORT" == "yes" ]]; then 
+                       if dialog --clear \
+                          --backtitle "$BACKTITLE" \
+                          --title "\Z1\ZbERROR" \
+                          --colors --color-mode 2 \
+                          --yes-label "Reboot" \
+                          --no-label "Poweroff" \
+                          --yesno "Mounting zpool failed.\nDo you want to reboot and try again? if not, the PC will power off" 7 55; then
+                          reboot
+                    else
+                          poweroff
+                         fi
+                    fi
+                    #-------------------------------------------------------------------------------------#
+
+#______________________________________________________#
+#------------------------#
+# create all zfs dataset #
+#------------------------#
+# now the root dataset nordix/ROOT/default is temporary mounted on /mnt
+# the rest of the dataset will be created now
+# the funktions is sourced from "SCRIPT_DIR}/scripts/create-dataset.sh"
+
+# Source to the main creation of the nordix zfs setup
+source "${SCRIPT_DIR}/scripts/create-dataset.sh"
+
+
+{
+   # lets show the user all the dataset we are creating
+    for dataset in "${DATASET_ARRAY[@]}"; do
+        echo "$dataset"
+        sleep 1
+    done
+
+    # run the create dataset function
+    create_dataset
+    
+    # Validate 
+    echo "---"
+    echo "# Validate creation of the ZFS dataset"
+    validate_zfs_datasets
+    sleep 1
+
+        # Check if validate_zfs_datasets succeeded
+        if [[ "$DATASET_CREATION_FAILED" != "yes" ]]; then
+           echo "# The valuation was successful"
+           echo "---"
+        else
+           # Tell the user that some dataset is missing
+           echo "ERROR: validation failed, some dataset is missing"
+           echo "---"
+        fi
+
+    # mount the dataset
+    for mount_dataset in "${DATASET_ARRAY[@]}"; do
+        zfs mount "$mount_dataset"
+    done
+
+
+} | dialog --clear --colors --color-mode 2\
     --progressbox --backtitle "$BACKTITLE" \
-    "\Zb\Z44Nordix mounting nordix/ROOT/default on /mnt " 19 70
+    "\Zb\Z4PCreating all ZFS dataset..." 25 70
 
-# If we failed to mount nordix/ROOT/defalt: reboot or poweroff
-if [[ "$FAILED_IMPORT" == "yes" ]]; then 
-      if dialog --clear \
-        --backtitle "$BACKTITLE" \
-        --title "\Z1\ZbERROR" \
-        --colors --color-mode 2 \
-        --yes-label "Reboot" \
-        --no-label "Poweroff" \
-        --yesno "Mounting zpool failed.\nDo you want to reboot and try again? if not, the PC will power off" 7 55; then
-          reboot
-      else
-          poweroff
-    fi
-fi
+            #-------------------------------------------------------------------------------------#
+            # ERROR handling
+            # show the ZFS dataset that faild to be created, give the user the options to continue
+            # anyway or reboot and try again
+            MISSING_DATASETS=()
 
-# create zfs dataset
+             # compare the array list of dataset to the created dataset and store the non created
+             for dataset in "${DATASET_ARRAY[@]}"; do
+                 zfs list -H -o name "$dataset" &>/dev/null || MISSING_DATASETS+=("$dataset")
+             done
+
+             # make the list with true new line so that dialog --yesno would be able to read it
+             MISSING_LIST=$(printf "%s\n" "${MISSING_DATASETS[@]}")
+
+             # Now tell the user which dataset that are missing and give the options to continue or reboot
+
+             if dialog --clear \
+                          --backtitle "$BACKTITLE" \
+                          --title "\Z1\ZbERROR" \
+                          --colors --color-mode 2 \
+                          --yes-label "Continue" \
+                          --no-label "Reboot" \
+                          --yesno "\ZbThese ZFS datasets are missing, do you want to continue anyway?\n${MISSING_LIST}" 25 60; then
+            # Do nothing, just flow through
+            :
+            else
+              reboot
+            fi
+            #-------------------------------------------------------------------------------------#
+
+
+
 # from $SCRIPT_DIR/scripts/create-dataset.sh
 create_dataset
 

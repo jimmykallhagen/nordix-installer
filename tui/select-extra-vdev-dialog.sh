@@ -33,8 +33,6 @@ trap handle_interrupt INT TERM QUIT HUP
             --title "🐧Extra Vdevs🐧" \
             --no-cancel \
             --menu "Special Vdev:\n(Device for metadata and small files)\n SLOG:\n(Fast log device)\n L2ARC:\n(Extra cache device)" 15 60 3 "${menu_args[@]}" 2>&1 > /dev/tty)
-        ret=$?
-
 
         # Map index back to option text
         opt_index=0
@@ -62,10 +60,9 @@ trap handle_interrupt INT TERM QUIT HUP
         fi
 
         if [[ "$CHOICE" == "Select Extra Vdevs" ]]; then
-            EXTRA_VDEVS=yes
+            export EXTRA_VDEVS=yes
             break
         else
-            EXTRA_VDEVS=no
             break
         fi
     done
