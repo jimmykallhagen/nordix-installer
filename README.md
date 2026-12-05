@@ -35,7 +35,7 @@ This will function on both server/headless install and regular desktop install, 
 
 ---
 
-#### If you want to understand the installer better, read the nordix.sh script
+> **If you want to understand the installer better, read the nordix.sh script**
 
 ---
 
