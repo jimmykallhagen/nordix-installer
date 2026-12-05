@@ -23,12 +23,12 @@ ADD_PERFORMANCE_VDEVS="${SCRIPT_DIR}scripts/special-vdev.sh"
 
 ########################## ZFS-Setup Sources ##############################
 # ZFS setup - in correct order
-BOOT_DEVICE="${SCRIPT_DIR}/choose-scripts/select-boot-drive-dialog.sh"
-ZPOOL_LAYOUT="${SCRIPT_DIR}/choose-scripts/select-zpool-type-dialog.sh"
-source "${SCRIPT_DIR}/choose-scripts/select-extra-vdev-dialog.sh"
-SPECIAL_VDEV="${SCRIPT_DIR}/choose-scripts/select-special-dialog.sh"
-L2ARC_VDEV="${SCRIPT_DIR}/choose-scripts/select-l2arc-dialog.sh"
-SLOG_VDEV="${SCRIPT_DIR}/choose-scripts/select-slog-dialog.sh"
+BOOT_DEVICE="${SCRIPT_DIR}/tui/select-boot-drive-dialog.sh"
+ZPOOL_LAYOUT="${SCRIPT_DIR}/tui/select-zpool-type-dialog.sh"
+source "${SCRIPT_DIR}/tui/select-extra-vdev-dialog.sh"
+SPECIAL_VDEV="${SCRIPT_DIR}/tui/select-special-dialog.sh"
+L2ARC_VDEV="${SCRIPT_DIR}/tui/select-l2arc-dialog.sh"
+SLOG_VDEV="${SCRIPT_DIR}/tui/select-slog-dialog.sh"
 
 # the order listen in the files is:
 # select-boot-drive-dialog.sh
@@ -50,7 +50,7 @@ SLOG_VDEV="${SCRIPT_DIR}/choose-scripts/select-slog-dialog.sh"
 BACKTITLE="Nordix Installer"
 
 ############## Preparations before the installer starts ###################
-# True Solaris fonts
+# True Sun/Solaris fonts
 # fix for making it more readable
 #
 setfont -d --font-height=18 sun12x22
@@ -95,6 +95,7 @@ done
 # Here starts the isntaller program #
 ######################################
 
+##########################################################
 ######################- PART1 -###########################
 # Zpool creation loop
 
@@ -152,10 +153,10 @@ done
 #----------------------------#
 # Ask the user if they want to select extra vdevs
 # for Slog, Special, L2ARC
-# source choose-scripts/select-extra-vdev.sh
-# source choose-scripts/select-slog.sh
-# source choose-scripts/select-special.sh
-# source choose-scripts/select-l2arc.sh
+# source tui/select-extra-vdev.sh
+# source tui/select-slog.sh
+# source tui/select-special.sh
+# source tui/select-l2arc.sh
 clear
 
 
@@ -195,10 +196,8 @@ dialog --clear \
     --backtitle "$BACKTITLE" \
     --title "\Z1\ZbCreate Zpool Yes/no" \
     --colors --color-mode 2 \
-    --no-label "Reboot" \
     --yes-label "Z-Formatting" \
-    --yesno "Do you want to creatte the Zpool?
-    All data on the selected devices will be erased" 6 55 2>&1 >/dev/tty
+    --yesno "Do you want to creatte the Zpool?\nAll data on the selected devices will be erased" 6 55 
 
 # Reboot if the user dont want formatting
   if [[ $? == 1 ]]; then
@@ -214,57 +213,60 @@ dialog --clear \
     # Erase disks, foramtting and zpool creation
     # Send som hints to the user that the process
     # is well enginered, to give a more premium feeling
-      echo "Preparing storage devices..."
+      echo "# Preparing storage devices..."
       sleep 1
-      echo "Purging legacy ZFS labels..."
+      echo "# Purging legacy ZFS labels..."
       sleep 2
-      echo "Removing filesystem signatures..."
+      echo "# Removing filesystem signatures..."
       sleep 2
-      echo "Sanitizing disk headers..."
+      echo "# Sanitizing disk headers..."
       # Erasing devices...
       # Source "${SCRIPT_DIR}/scripts/erase-drive.sh"
       "${ERASE_DEVICES}"
-      echo "Storage sanitized successfully."
+      echo "# Storage sanitized successfully."
       echo "---"
       sleep 1
-      echo "Initializing new filesystem..."
+      echo "# Initializing new filesystem..."
       # Formatting devices
       # Source "${SCRIPT_DIR}/scripts/formatting.sh"
 
       "${FORMATTING}"
       sleep 1
-      echo "Creating ZFS pool..."
+      echo "# Creating ZFS pool..."
       # create zpool
       # Source "${SCRIPT_DIR}/scripts/zpool.sh"
       "${CREATE_ZPOOL}"
       sleep 1
       echo "---"
-      echo "Checking for extra performance vdevs..."
+      echo "# Checking for extra performance vdevs..."
       sleep 2
       if [[ "$EXTRA_VDEV" == "yes" ]]; then
-          echo "Configuring SLOG, L2ARC, and Special VDEVs..."
+          echo "# Configuring SLOG, L2ARC, and Special VDEVs..."
           echo "---"
      # Run the extra vdev script
      # Source "${SCRIPT_DIR}scripts/special-vdev.sh"
      "${ADD_PERFORMANCE_VDEVS}"
           sleep 2
-     echo "Performance vdevs initialized successfully!"
+     echo "# Performance vdevs initialized successfully!"
       else
-          echo "Skipping extra performance vdevs."
+          echo "# Skipping extra performance vdevs."
           echo "---"
           sleep 1
       fi
-      echo "ZFS pool initialized successfully!"
+      echo "# ZFS pool initialized successfully!"
       sleep 2
-    } | dialog --clear --colors --color-mode 2\
-    --progressbox --backtitle "Nordix Deep-Clean Formatting" \
-    "\Zb\Z44Nordix Deep-Clean Formatting" 19 70
+
+# Show this in a progressbox
+} | dialog --clear --colors --color-mode 2\
+   --backtitle "$BACKTITLE" \
+   --progressbox "\Zb\Z44Nordix Deep-Clean Formatting" 19 70
 #______________________________________________________#
 
 # break the loop
    break
 fi
-##======================================================##
+
+#______________________________________________________#
 #----------------------#
 # Check Zpool creation #
 #----------------------#
@@ -321,72 +323,75 @@ fi
             fi
         f
 }
-
+#______________________________________________________#
 ##======================================================##
 #                       Done!                            #
 ##======================================================##
 
+##########################################################
 ######################- PART2 -###########################
 # GPU - RAM - SIZE #
 
-##======================================================##
+#______________________________________________________#
 #-----------------#
 # Select RAM size #
 #-----------------#
     
     f# source the ram script
-    SELECT_RAM_SIZE="${SCRIPT_DIR}/choose-scripts/select-ram-size.sh"
+    SELECT_RAM_SIZE="${SCRIPT_DIR}/tui/select-ram-size.sh"
     # Slecet RAM size for correct ZFS config
     "${SELECT_RAM_SIZE}"
     # Source the selected RAM varible 
     source "${SCRIPT_DIR}/config/ram-size.conf"
 
-##======================================================##
+#______________________________________________________#
 #------------#
 # Select GPU #
 #------------#
 
     # Source the gpu script
-    SELECT_GPU="${SCRIPT_DIR}/choose-scripts/select-gpu.sh"
+    SELECT_GPU="${SCRIPT_DIR}/tui/select-gpu.sh"
     # Run the script
     "${SELECT_GPU}"
     # Source the GPU varible
    source "${SCRIPT_DIR}/config/gpu.conf"
-
+#______________________________________________________#
 ##======================================================##
 #                       Done!                            #
 ##======================================================##
 
+##########################################################
 ######################- PART4 -###########################
 #
 #
 # Locale - timezone
 
 
-##======================================================##
+#______________________________________________________#
 #--------#
 # locale #
 #--------#
 
 # Source the locale script
-SET_LOCALE="${SCRIPT_DIR}/choose-scripts/select-locale.sh"
+SET_LOCALE="${SCRIPT_DIR}/tui/select-locale.sh"
 
 # Give the user the option to select a locale
 "${SET_LOCALE}"
 
-##======================================================##
+#______________________________________________________#
 #----------#
 # timezone #
 #----------#
 
 # Source the timezone script
-SET_TIMEZONE="${SCRIPT_DIR}/choose-scripts/select-timezone.sh"
-# Give the user the option to select a timezone
-    "${SET_TIMEZONE}"
+SET_TIMEZONE="${SCRIPT_DIR}/tui/select-timezone.sh"
 
- ##======================================================##
- #                       Done!                            #
- ##======================================================##
+# Give the user the option to select a timezone
+"${SET_TIMEZONE}"
+#______________________________________________________#
+##======================================================##
+#                       Done!                            #
+##======================================================##
 
 ##########################################################
 ######################- PART5 -###########################
@@ -394,105 +399,183 @@ SET_TIMEZONE="${SCRIPT_DIR}/choose-scripts/select-timezone.sh"
 #
 # Set Hostname - Create username - Create password
 
-SET_HOSTNAME="${SCRIPT_DIR}/choose-scripts/select-hostname.sh"
-SET_USERNAME="${SCRIPT_DIR}/choose-scripts/select-user.sh"
+# Source hostanme tui
+SET_HOSTNAME="${SCRIPT_DIR}/tui/select-hostname.sh"
+# Source user-make tui
+SET_USERNAME="${SCRIPT_DIR}/tui/select-user.sh"
 
 # set hostname
 "${SET_HOSTNAME}"
 # set username
 "${SET_USERNAME}"
 
-# Source the user config
+# Source the created config
+source "${SCRIPT_DIR}/config/hostname.conf"
 source "${SCRIPT_DIR}/config/user.conf"
 ##======================================================##
-# Done!
+#                       Done!
 ##======================================================##
 
+##########################################################
 ######################- PART6 -###########################
-#
+# Create zfs datset
 #
 clear
-gum_box "INSTALLATION PART1"
 
-gum_box_timer "Prepare ZFS dataset"
-gum_box_timer "
-Your home will have English named directories
-To change this you need to change mountpoint on the home dataset
-"
+#______________________________________________________#
+#---------------#
+# prepare zpool #
+#---------------#
 
-## This isnt in the create-datset.sh file becuse we prepare the zpool without mount able dataset
+# Some info about english named directorys even if you not choosen english
+dialog --clear \
+     --colors --color-mode 2 \
+     --backtitle "$BACKTITLE" \
+     --title "Nordix ZFS" \
+     --msgbox "\ZbYour home will have English named directories\Zn.
+    - This is because we have separate ZFS datasets for directories in home.
+    - To change this you need to change mountpoint on all ZFS dataset in home.
+    - and change the dirs in the ~/.config/user-dirs.dirs file.
+ " 9 80
+
+## This isnt in the create-datset.sh yet, becuse we prepare the zpool without mount-able dataset
 ## So when we temporary mount the nordix/ROOT/default on /mnt, it is in order to just create the rest of the datset
 ## we want this just becuse so we dont mount any other dataset before these ones
 
+# Source to the main creation of the nordix zfs setup
 source "${SCRIPT_DIR}/scripts/create-dataset.sh"
+
+dialog --clear \
+--colors --color-mode 2 \
+    --backtitle "$BACKTITLE" \
+    --title "Nordix ZFS" \
+    --msgbox "Prepare zpool nordix" 5 25
+
+# Some progress info when dataset is created
 # Prepare the zpool before the main dataset script
 # Create the parent ROOT dataset
+
+{
+# Create the ROOT parent dataset
+echo "# Create the nordix/ROOT parent dataset"
 zfs create -o mountpoint=none \
 -o canmount=off \
 nordix/ROOT
 
-sleep 5
+sleep 1
 
 # Create system root dataset
+echo "# Create the nordix/ROOT/default boot environment dataset"
 zfs create -o mountpoint=/ \
 -o canmount=noauto \
 -o recordsize=64k \
 -o copies=2 \
 nordix/ROOT/default
 
-sleep 5
+sleep 1
 
 # Create parent dataset "var"
+echo "# Create the nordix/var parent dataset"
 zfs create -o mountpoint=none \
 -o canmount=off \
 nordix/var
 
-sleep 0.5
+sleep 1
 
 # Export the zpool and import it into /mnt
+echo "# Export the zpool nordix"
 zpool export nordix
+sleep 1
+
+echo "Done!"
+sleep 2
+
+# Show this in a progressbox
+} | dialog --clear --colors --color-mode 2\
+    --progressbox --backtitle "$BACKTITLE" \
+    "\Zb\Z44Nordix prepare zpool" 19 70
+
+#______________________________________________________#
+#------------------------------#
+# mount and create zfs dataset #
+#------------------------------#
 
 # mount the zpool on /mnt (-R) with no mount options (-N), 
 # perhaps not needed but it is better to be safe then sorry here we dont want something be mountet before root
 # mount the dataset is something we need to do manually for controll
-zpool import -R /mnt -N nordix
-sleep 0.5
-zfs mount nordix/ROOT/default
 
-# Give it some time!
-sleep 1
+{
+      # Import zpool with a temporary mount point at /mnt
+      echo "# Import zpool with a temporary mount point at /mnt"
+      zpool import -R /mnt -N nordix
+      sleep 1
+      
+      # Mount the root dataset: nordix/ROOT/default
+      echo "# Mount the root dataset: nordix/ROOT/default"
+      zfs mount nordix/ROOT/default
+      sleep 1
 
-# Check if the root dataset is mounted
-if zfs get mounted nordix/ROOT/default | grep yes; then
-    continue
-else
+      # Check if the root dataset is mounted
+      echo "# Check if the root dataset is mounted"
+      sleep 1 
+      if zfs get mounted nordix/ROOT/default | grep yes; then
+
+          # If nordix/ROOT/default is mounted, continue
+          echo "# nordix/ROOT/default is mounted"
+      continue
+      else
+
+           # If the dataset nordix/ROOT/default isn't mounted:
+           # Try to fix the mount issue
+           echo "Error: Some trubble mounting root dataset, trying to fix it..."
+           zpool export nordix
+           sleep 2
+           zpool import -R /mnt -N -f nordix
+           sleep 2
+           zfs mount nordix/ROOT/default
+           sleep 2
     
-  # Try to fix the mount issue
-    gum_spin_timer "Hmm, some trubble mounting root dataset, trying to fix it..."
-    zpool export nordix
-    sleep 2
-    zpool import -R /mnt -N -f nordix
-    sleep 2
-    zfs mount nordix/ROOT/default
-   sleep 4
+           # Check again
+           if zfs get mounted nordix/ROOT/default; then
+        
+           # Tell that whe have fixed it
+           echo "# Phew close call, root is mounted!"
+           sleep 1
+         continue
+         else
+        
+           # Tell that we failed 
+           echo "Error: Failed to mount root dataset..."
+           sleep 0.5
+           echo "Please contact Nordix and report the issue"
 
-    if zfs get mounted nordix/ROOT/default; then
-        gum_box "Phew close call, root is mounted!"
-        continue
-    else
-        clear
-        gum_box "Failed to mount root dataset..."
-        gum_box "Please contact Nordix and report the issue"
-
-        if gum_confirm "Do you want to reboot and try again? if not, the PC will power off"; then
-            reboot
-        else
-            poweroff
-            exit 1
-        fi
+           # Set a varible so we can know if the installer should go on or not
+           FAILED_IMPORT=yes
     fi
 fi
 
+echo "Done!"
+sleep 2
+
+# Show this in a progressbox
+} | dialog --clear --colors --color-mode 2\
+    --progressbox --backtitle "$BACKTITLE" \
+    "\Zb\Z44Nordix mounting nordix/ROOT/default on /mnt " 19 70
+
+# If we failed to mount nordix/ROOT/defalt: reboot or poweroff
+if [[ "$FAILED_IMPORT" == "yes" ]]; then 
+      if dialog --clear \
+        --backtitle "$BACKTITLE" \
+        --title "\Z1\ZbERROR" \
+        --colors --color-mode 2 \
+        --yes-label "Reboot" \
+        --no-label "Poweroff" \
+        --yesno "Mounting zpool failed.\nDo you want to reboot and try again? if not, the PC will power off" 7 55; then
+          reboot
+      else
+          poweroff
+    fi
+fi
 
 # create zfs dataset
 # from $SCRIPT_DIR/scripts/create-dataset.sh

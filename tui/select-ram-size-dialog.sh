@@ -1,6 +1,5 @@
 #!/bin/bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${SCRIPT_DIR}/../gum-lib/gum.conf"
 unset RAM_SIZE CHOICE
 
 MEM_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
@@ -9,6 +8,15 @@ MEM_GB=$(( (MEM_KB + 1024 * 1024 / 2) / (1024 * 1024) ))
 
 BACKTITLE="Nordix Installer"
 
+handle_interrupt() {
+    dialog --clear \
+        --backtitle "$BACKTITLE" \
+        --colors --color-mode 2 \
+        --title "Cannot Exit" \
+        --msgbox "\Z1You cant exit here" 5 25
+    exec "${BASH_SOURCE[0]}" "$@"
+}
+trap handle_interrupt INT TERM QUIT HUP
 
 
 OPTIONS=(

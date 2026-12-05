@@ -23,7 +23,7 @@ while true; do
     dialog --clear  \
     --backtitle "$BACKTITLE" \
     --title "Hostname" \
-    --yesno "Hostname set to: $HOSTNAME" 6 50
+    --yesno "Hostname set to: $HOSTNAME" 5 40
     if [ $? -eq 0 ]; then
         break
 

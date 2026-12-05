@@ -120,7 +120,7 @@ OPTIONS=(
             --backtitle "$BACKTITLE" \
             --title "Confirm Layout" \
             --yesno "Confirm SLOG Vdev layout: ${_SLOG}?" 5 50 2>&1 >/dev/tty; then
-            echo "$_SLOG" > "${OUTPUT_FILE_SPECIAL_LAYOUT}"
+            echo "$_SLOG" > "${OUTPUT_FILE_SLOG_LAYOUT}"
             break
         fi
     done

@@ -1,7 +1,6 @@
 #!/bin/bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="${SCRIPT_DIR}/../config"
-OPTIONS=""
 OUTPUT_FILE="${CONFIG_DIR}/locale.conf"
 source "${SCRIPT_DIR}/../lib/locale.conf"
 
@@ -70,22 +69,16 @@ while true; do
         --backtitle "$BACKTITLE" \
         --title "Confirm Continent" \
         --yesno "Confirm continent: ${CHOICE}?" 5 75 2>&1 >/dev/tty; then
-        declare -n CONTINENT="$CONTINENT_NAME"
+
+        # Rensa eventuell gammal nameref för att undviga bash-varningar
+        unset continent_list 2>/dev/null
+        # Skapa en dynamisk referens till arrayn som definierats i locale.conf
+        declare -n continent_list="$CONTINENT_NAME"
 
         while true; do
-            dialog --clear \
-            --backtitle "$BACKTITLE" \
-            --title "Locale" \
-            --msgbox "Select the language the system should use." 5 50
-
-            lang_opts=("Back to continent")
-            for lang in "${CONTINENT[@]}"; do
-                lang_opts+=("$lang")
-            done
-
             menu_args=()
             i=1
-            for opt in "${lang_opts[@]}"; do
+            for opt in "${continent_list[@]}"; do
                 menu_args+=("$i" "$opt")
                 ((i++))
             done
@@ -94,21 +87,17 @@ while true; do
             --backtitle "$BACKTITLE" \
             --colors --color-mode 2 \
             --title "Language" \
-            --stdout --menu "Press Enter to choose" 25 70 15 "${menu_args[@]}")
+            --stdout \
+            --menu "Press Enter to choose" 25 70 15 "${menu_args[@]}")
             ret=$?
 
-            # Cancel i språkmenyn -> tillbaka till continent
+            # Om användaren väljer Cancel/Esc (ret != 0) bryt ur den inre loopen
+            # vilket automatiskt fortsätter den yttre loopen (kontinentval)
             if [ $ret -ne 0 ]; then
                 break
             fi
 
-            SELECTED_LOCALE="${lang_opts[$((sel_idx-1))]}"
-
-            # Användaren valde "Back to continent" -> tillbaka till continent
-            if [ "$SELECTED_LOCALE" = "Back to continent" ]; then
-                break
-            fi
-
+            SELECTED_LOCALE="${continent_list[$((sel_idx-1))]}"
             case_locale
             echo "LOCALE=\"$_LOCALE\"" > "${OUTPUT_FILE}"
             exit 0

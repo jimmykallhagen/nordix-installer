@@ -27,15 +27,9 @@ while true; do
         USER_NAME=$(dialog --clear \
             --backtitle "$BACKTITLE" \
             --title "Create User Account" \
+            --no-cancel \
             --inputbox "Enter username (lowercase, no spaces):" 8 60 "nordix" \
             2>&1 > /dev/tty)
-
-        if [ $? -ne 0 ] || [ -z "$USER_NAME" ]; then
-            dialog --clear --title "Input required" \
-                --msgbox  "A username is required. Please try again." 5 60 \
-                2>&1 > /dev/tty
-            continue
-        fi
 
         if [[ ! "$USER_NAME" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]]; then
             dialog --clear --title "Invalid username" \
@@ -57,7 +51,7 @@ while true; do
             else
                 dialog --clear \
                     --title "Nice!" \
-                    --msgbox "Exquisite choice of username."  5 50
+                    --msgbox "Exquisite choice of username."  5 35
             fi
                     else
             continue
