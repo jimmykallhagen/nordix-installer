@@ -35,6 +35,10 @@ This will function on both server/headless install and regular desktop install, 
 
 ---
 
+#### If you want to understand the installer better, read the nordix.sh script
+
+---
+
 ## The structure for now (I will update it with order and functionality soon)
 **(The list isn't complete yet) the old scripts with gum shell scripts is for now still in the installer**
 
