@@ -339,17 +339,6 @@ clear
 # prepare zpool #
 #---------------#
 
-# Some info about english named directorys even if you not choosen english
-dialog --clear \
-     --colors --color-mode 2 \
-     --backtitle "$BACKTITLE" \
-     --title "Nordix ZFS" \
-     --msgbox "\ZbYour home will have English named directories\Zn.
-    - This is because we have separate ZFS datasets for directories in home.
-    - To change this you need to change mountpoint on all ZFS dataset in home.
-    - and change the dirs in the ~/.config/user-dirs.dirs file.
- " 9 80
-
 ## This isnt in the create-datset.sh yet, becuse we prepare the zpool without mount-able dataset
 ## So when we temporary mount the nordix/ROOT/default on /mnt, it is in order to just create the rest of the datset
 ## we want this just becuse so we dont mount any other dataset before these ones
@@ -536,7 +525,7 @@ source "${SCRIPT_DIR}/scripts/create-dataset.sh"
 
 } | dialog --clear --colors --color-mode 2\
     --progressbox --backtitle "$BACKTITLE" \
-    "\Zb\Z4PCreating all ZFS dataset..." 25 70
+    "\Zb\Z4PCreating all ZFS dataset..." 20 70
 
             #-------------------------------------------------------------------------------------#
             # ERROR handling
@@ -658,29 +647,43 @@ SET_USERNAME="${SCRIPT_DIR}/tui/select-user.sh"
 # Source the created config
 source "${SCRIPT_DIR}/config/hostname.conf"
 source "${SCRIPT_DIR}/config/user.conf"
+
 ##======================================================##
-#                       Done!
+#                       Done!                            #
 ##======================================================##
 
 ######################- PART6 -###########################
 #
 # Install the base system
-
 # Source the base package list
 source "${SCRIPT_DIR}/lib/base-package-list.conf"
 
-clear
-gum_box "INSTALLATION PART2"
-gum_spin "Installing base system..." pacstrap -K -N /mnt
-gum_spin "Installing linux-firmware..." pacstrap /mnt linux-firmware
-gum_spin "Installing base-devel..." pacstrap /mnt base-devel
-clear
-gum_box_sleep "Base system installed, initializing user before continuing..."
+# Show the installetion steps for the user
+{
+    echo "# Installing system base-package..."
+    pacstrap -K -N /mnt
+    echo "Done!"
+
+    echo "# Installing linux-firmware..."
+    pacstrap /mnt linux-firmware
+    echo "Done!"
+
+    echo "#Installing base-devel..."
+    pacstrap /mnt base-devel
+    echo "Done!"
+    sleep 1
+    echo "Base system installed, initializing user before continuing..."
+    sleep 2 
+} | dialog --clear --colors --color-mode 2\
+    --backtitle "$BACKTITLE" \
+    --progressbox "\Zb\Z4Installing the base system" 19 70
+##======================================================##
+#                       Done!                            #
+##======================================================##
 
 ######################- PART7 -###########################
 #
 # creating user and configure the home directory
-
 # Source the user install/setup script
 source "${SCRIPT_DIR}/install-scripts/user-config.sh"
 

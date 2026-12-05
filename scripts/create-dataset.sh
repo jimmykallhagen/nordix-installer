@@ -62,8 +62,7 @@ nordix/home
 
 sleep 0.5
 
-# pree create a home for the user
-
+# pre-create a home for the user
 source "$SCRIPTDIR/config/user.conf"
 mkdir -p "/home/$_USER_NAME"
 
@@ -275,8 +274,6 @@ zfs create -o mountpoint=/home/$_USER_NAME/.local/share/Steam/steamapps/shaderca
 nordix/home/local/steam/shadercache
 }
 
-
-
 # list of the creaded dataset 
 DATASET_ARRAY=(
 nordix/home
@@ -300,7 +297,6 @@ nordix/var/cache
 nordix/var/log
 nordix/var/tmp
 )
-
 
 validate_zfs_datasets() {
     # Count the dataset in the array
@@ -331,7 +327,7 @@ validate_zfs_datasets() {
         if (( found == expected )); then
           return 0 
         else
-            
+
        export DATASET_CREATION_FAILED="yes"     
           return 1 
     fi

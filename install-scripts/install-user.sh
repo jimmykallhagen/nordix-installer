@@ -1,7 +1,7 @@
 
 install_user() {
 # Install missing directories and adding BUilds as a default directory
-mkdir -p /mnt/home/$_USER_NAME/{Builds,Public,Templates,Desktop}
+mkdir -p /mnt/home/$_USER_NAME/{Builds,Public,Templates,Desktop,Projects}
 
 cat > "/mnt/home/$_USER_NAME/.config/user-dirs.dirs" << 'EOF'
 # This file is written by xdg-user-dirs-update
@@ -18,13 +18,13 @@ XDG_PROJECTS_DIR="$HOME/Projects"
 EOF
 
 # Create user
-arch-chroot /mnt useradd -U -G wheel,audio,video,storage,optical,network -d "/home/$_USER_NAME" "$_USER_NAME"
+arch-chroot /mnt useradd -U -G wheel,audio,video,storage,render,optical,input,games -d "/home/$_USER_NAME" "$_USER_NAME"
 arch-chroot /mnt chpasswd <<< "$_USER_NAME:$_USER_PASSWD"
 arch-chroot /mnt chpasswd <<< "root:$_USER_PASSWD"
 
 # set permissions on home directory
-chmod 750 "/mnt/home/$_USER_NAME"
 chown -R "$_USER_NAME:$_USER_NAME" "/mnt/home/$_USER_NAME"
+chmod 750 "/mnt/home/$_USER_NAME"
 
 sleep 2
 
