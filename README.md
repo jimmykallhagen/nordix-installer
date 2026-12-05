@@ -39,23 +39,13 @@ This will function on both server/headless install and regular desktop install, 
 **(The list isn't complete yet) the old scripts with gum shell scripts is for now still in the installer**
 
 ```bash
-tree nordix-installer
 
+ ┏━[Z-USER]=[core]━[:14:09:15
+ ┗━[Nordix]━[~/project/nordix-installer
+ ❯ tree
+.
 ├── LICENSE
 ├── README.md
-├── choose-scripts
-│   ├── select-boot-drive-dialog.sh
-│   ├── select-extra-vdev-dialog.sh
-│   ├── select-gpu-dialog.sh
-│   ├── select-hostname-dialog.sh
-│   ├── select-l2arc-dialog.sh
-│   ├── select-locale-dialog.sh
-│   ├── select-ram-size-dialog.sh
-│   ├── select-slog-dialog.sh
-│   ├── select-special-dialog.sh
-│   ├── select-timezone-dialog.sh
-│   ├── select-user.dialog.sh
-│   └── select-zpool-type-dialog.sh
 ├── config
 │   ├── additional_drives_special.conf
 │   ├── device-list-vdev.conf
@@ -68,6 +58,7 @@ tree nordix-installer
 │   ├── extra-pkg-gaming.conf
 │   ├── extra-pkg-homelab.conf
 │   ├── gpu.conf
+│   ├── hostname.conf
 │   ├── l2arc-layout.conf
 │   ├── locale.conf
 │   ├── ram-size.conf
@@ -80,12 +71,6 @@ tree nordix-installer
 │   ├── timezone.conf
 │   └── user.conf
 ├── extra-pkg
-│   ├── old-gum-scripts
-│   │   ├── select-extra-pkg-creative.sh
-│   │   ├── select-extra-pkg-dev.sh
-│   │   ├── select-extra-pkg-gaming.sh
-│   │   ├── select-extra-pkg-homelab.sh
-│   │   └── select-extra-pkg-office-utils.sh
 │   ├── select-extra-pkg-creative-dialog.sh
 │   ├── select-extra-pkg-dev-dialog.sh
 │   ├── select-extra-pkg-gaming-dialog.sh
@@ -106,7 +91,15 @@ tree nordix-installer
 │   ├── package-list.conf
 │   └── timezone.conf
 ├── nordix.sh
-├── preemade-configs
+├── scripts
+│   ├── create-dataset.sh
+│   ├── erase-drive.sh
+│   ├── formatting.sh
+│   ├── import-devices.sh
+│   ├── import-zfs-module.sh
+│   ├── special-vdev.sh
+│   └── zpool.sh
+├── templates
 │   ├── amd
 │   │   ├── environment
 │   │   ├── mkinitcpio.conf
@@ -162,14 +155,21 @@ tree nordix-installer
 │       ├── noctalia.toml
 │       ├── overview.toml
 │       └── windowrule.toml
-└── scripts
-    ├── create-dataset.sh
-    ├── erase-drive.sh
-    ├── formatting.sh
-    ├── import-devices.sh
-    ├── import-zfs-module.sh
-    ├── special-vdev.sh
-    └── zpool.sh.
+└── tui
+    ├── select-boot-drive-dialog.sh
+    ├── select-extra-vdev-dialog.sh
+    ├── select-gpu-dialog.sh
+    ├── select-hostname-dialog.sh
+    ├── select-l2arc-dialog.sh
+    ├── select-locale-dialog.sh
+    ├── select-ram-size-dialog.sh
+    ├── select-slog-dialog.sh
+    ├── select-special-dialog.sh
+    ├── select-timezone-dialog.sh
+    ├── select-user.dialog.sh
+    └── select-zpool-type-dialog.sh
+
+22 directories, 103 files
 ```
 
 ## Nordix ZFS zpool/dataset setup
