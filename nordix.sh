@@ -326,101 +326,10 @@ else
                 #-------------------------------------------------------------------------------------#
 
 }
-#______________________________________________________#
-##======================================================##
-#                       Done!                            #
-##======================================================##
+
 
 ##########################################################
 ######################- PART2 -###########################
-# GPU - RAM - SIZE #
-
-#______________________________________________________#
-#-----------------#
-# Select RAM size #
-#-----------------#
-    
-    f# source the ram script
-    SELECT_RAM_SIZE="${SCRIPT_DIR}/tui/select-ram-size.sh"
-    # Slecet RAM size for correct ZFS config
-    "${SELECT_RAM_SIZE}"
-    # Source the selected RAM varible 
-    source "${SCRIPT_DIR}/config/ram-size.conf"
-
-#______________________________________________________#
-#------------#
-# Select GPU #
-#------------#
-
-    # Source the gpu script
-    SELECT_GPU="${SCRIPT_DIR}/tui/select-gpu.sh"
-    # Run the script
-    "${SELECT_GPU}"
-    # Source the GPU varible
-   source "${SCRIPT_DIR}/config/gpu.conf"
-#______________________________________________________#
-##======================================================##
-#                       Done!                            #
-##======================================================##
-
-##########################################################
-######################- PART4 -###########################
-#
-#
-# Locale - timezone
-
-
-#______________________________________________________#
-#--------#
-# locale #
-#--------#
-
-# Source the locale script
-SET_LOCALE="${SCRIPT_DIR}/tui/select-locale.sh"
-
-# Give the user the option to select a locale
-"${SET_LOCALE}"
-
-#______________________________________________________#
-#----------#
-# timezone #
-#----------#
-
-# Source the timezone script
-SET_TIMEZONE="${SCRIPT_DIR}/tui/select-timezone.sh"
-
-# Give the user the option to select a timezone
-"${SET_TIMEZONE}"
-#______________________________________________________#
-##======================================================##
-#                       Done!                            #
-##======================================================##
-
-##########################################################
-######################- PART5 -###########################
-#
-#
-# Set Hostname - Create username - Create password
-
-# Source hostanme tui
-SET_HOSTNAME="${SCRIPT_DIR}/tui/select-hostname.sh"
-# Source user-make tui
-SET_USERNAME="${SCRIPT_DIR}/tui/select-user.sh"
-
-# set hostname
-"${SET_HOSTNAME}"
-# set username
-"${SET_USERNAME}"
-
-# Source the created config
-source "${SCRIPT_DIR}/config/hostname.conf"
-source "${SCRIPT_DIR}/config/user.conf"
-##======================================================##
-#                       Done!
-##======================================================##
-
-##########################################################
-######################- PART6 -###########################
 # Create zfs datset
 #
 clear
@@ -661,19 +570,99 @@ source "${SCRIPT_DIR}/scripts/create-dataset.sh"
 
 
 
-# from $SCRIPT_DIR/scripts/create-dataset.sh
-create_dataset
+#______________________________________________________#
+##======================================================##
+#                       Done!                            #
+##======================================================##
 
-# check if all dataset have successfully been created, rerun create_dataset if not
-check_dataset_creation
+##########################################################
+######################- PART3 -###########################
+# GPU - RAM - SIZE #
 
-# Mount the dataset on the temporary mount point /mnt
-mount_datasets
+#______________________________________________________#
+#-----------------#
+# Select RAM size #
+#-----------------#
+    
+    f# source the ram script
+    SELECT_RAM_SIZE="${SCRIPT_DIR}/tui/select-ram-size.sh"
+    # Slecet RAM size for correct ZFS config
+    "${SELECT_RAM_SIZE}"
+    # Source the selected RAM varible 
+    source "${SCRIPT_DIR}/config/ram-size.conf"
 
-clear
-gum_box_timer "ZFS is prepared and mounted on /mnt"
+#______________________________________________________#
+#------------#
+# Select GPU #
+#------------#
 
-######################- PART7 -###########################
+    # Source the gpu script
+    SELECT_GPU="${SCRIPT_DIR}/tui/select-gpu.sh"
+    # Run the script
+    "${SELECT_GPU}"
+    # Source the GPU varible
+   source "${SCRIPT_DIR}/config/gpu.conf"
+#______________________________________________________#
+##======================================================##
+#                       Done!                            #
+##======================================================##
+
+##########################################################
+######################- PART4 -###########################
+#
+#
+# Locale - timezone
+
+#______________________________________________________#
+#--------#
+# locale #
+#--------#
+
+# Source the locale script
+SET_LOCALE="${SCRIPT_DIR}/tui/select-locale.sh"
+
+# Give the user the option to select a locale
+"${SET_LOCALE}"
+
+#______________________________________________________#
+#----------#
+# timezone #
+#----------#
+
+# Source the timezone script
+SET_TIMEZONE="${SCRIPT_DIR}/tui/select-timezone.sh"
+
+# Give the user the option to select a timezone
+"${SET_TIMEZONE}"
+#______________________________________________________#
+##======================================================##
+#                       Done!                            #
+##======================================================##
+
+##########################################################
+######################- PART5 -###########################
+#
+#
+# Set Hostname - Create username - Create password
+
+# Source hostanme tui
+SET_HOSTNAME="${SCRIPT_DIR}/tui/select-hostname.sh"
+# Source user-make tui
+SET_USERNAME="${SCRIPT_DIR}/tui/select-user.sh"
+
+# set hostname
+"${SET_HOSTNAME}"
+# set username
+"${SET_USERNAME}"
+
+# Source the created config
+source "${SCRIPT_DIR}/config/hostname.conf"
+source "${SCRIPT_DIR}/config/user.conf"
+##======================================================##
+#                       Done!
+##======================================================##
+
+######################- PART6 -###########################
 #
 # Install the base system
 
@@ -688,7 +677,7 @@ gum_spin "Installing base-devel..." pacstrap /mnt base-devel
 clear
 gum_box_sleep "Base system installed, initializing user before continuing..."
 
-######################- PART8 -###########################
+######################- PART7 -###########################
 #
 # creating user and configure the home directory
 
@@ -701,6 +690,6 @@ gum_box "Configuring user before continuing the installation"
 # Run the user install/setup script
 install_user
 
-######################- PART9 -###########################
+######################- PART6 -###########################
 #
 # Continue with the installation
