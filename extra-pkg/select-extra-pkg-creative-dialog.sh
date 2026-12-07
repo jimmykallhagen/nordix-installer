@@ -22,7 +22,7 @@ OPTIONS=(
     "Inkscape - Vector graphics editor"
     "Shotcut - Video editing software"
     "OBS Studio - Open Broadcaster Software"
-    "GPU Screen Recorder - The fastest screen recorder for Linux"
+    "GPU Screen Recorder GTK - The fastest screen recorder for Linux"
     "Upscayl Desktop app - AI image upscaling software"
 )
 
@@ -54,45 +54,41 @@ while true; do
         opt_list+=("$o")
     done
 
+    # Build option list without empties
     selected_opts=()
     exit_selected=false
     for tag in $selected_tags; do
         opt="${opt_list[$((tag-1))]}"
-        if [[ "$opt" == "Exit" ]]; then
-            exit_selected=true
-        else
-            selected_opts+=("$opt")
-        fi
+        selected_opts+=("$opt")
     done
 
     if $exit_selected || [ ${#selected_opts[@]} -eq 0 ]; then
         dialog --clear \
             --backtitle "$BACKTITLE" \
             --title "Info" \
-            --msgbox "Maybe next time" 5 40
+            --msgbox "Maybe next time" 5 20
         break
     fi
-
-    confirm_text=$(printf "%s\n" "${selected_opts[@]}")
+    confirm_text=$(printf "# %s\n" "${selected_opts[@]}")
     if dialog --clear \
             --colors \
             --color-mode 2 \
             --backtitle "$BACKTITLE" \
             --title "\ZbConfirm Packages" \
             --yes-label "I want PKG" \
-            --yesno "Confirm package(s):\n$confirm_text" 15 65 2>&1 >/dev/tty; then
+            --yesno "$confirm_text" 15 75; then
         > "${OUTPUT_FILE}"
 
         for line in "${selected_opts[@]}"; do
             case "$line" in
-                "Gimp - GNU Image Manipulation Program") echo "PKG-C1=gimp" >> "${OUTPUT_FILE}" ;;
-                "Blender - 3D modeling and animation software") echo "PKG-C2=blender" >> "${OUTPUT_FILE}" ;;
-                "Krita - Digital painting and illustration software") echo "PKG-C3=krita" >> "${OUTPUT_FILE}" ;;
-                "Inkscape - Vector graphics editor") echo "PKG-C4=inkscape" >> "${OUTPUT_FILE}" ;;
-                "Shotcut - Video editing software") echo "PKG-C5=shotcut" >> "${OUTPUT_FILE}" ;;
-                "OBS Studio - Open Broadcaster Software") echo "PKG-C6=obs-studio" >> "${OUTPUT_FILE}" ;;
-                "GPU Screen Recorder - The fastest screen recorder for Linux") echo "PKG-C7=gpu-screen-recorder" >> "${OUTPUT_FILE}" ;;
-                "Upscayl Desktop app - AI image upscaling software") echo "PKG-C8=upscayl-desktop-git" >> "${OUTPUT_FILE}" ;;
+                "Gimp"*)                    echo "gimp" >> "${OUTPUT_FILE}" ;;
+                "Blender"*)                 echo "blender" >> "${OUTPUT_FILE}" ;;
+                "Krita"*)                   echo "krita" >> "${OUTPUT_FILE}" ;;
+                "Inkscape"*)                echo "inkscape" >> "${OUTPUT_FILE}" ;;
+                "Shotcut"*)                 echo "shotcut" >> "${OUTPUT_FILE}" ;;
+                "OBS Studio"*)              echo "obs-studio wlrobs-hg" >> "${OUTPUT_FILE}" ;;
+                "GPU Screen Recorder GTK"*) echo "gpu-screen-recorder-gtk-git" >> "${OUTPUT_FILE}" ;;
+                "Upscayl Desktop app"*)     echo "upscayl-desktop-git" >> "${OUTPUT_FILE}" ;;
             esac
         done
         break

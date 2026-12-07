@@ -64,6 +64,7 @@ arch-chroot "${MOUNT_POINT}" systemctl enable systemd-timesyncd.service 2>/dev/n
 # Set default policies for the firewall
 arch-chroot "${MOUNT_POINT}" ufw default deny incoming
 arch-chroot "${MOUNT_POINT}" ufw default allow outgoing
+
 # Allow SSH (optional)
 if [[ SSH_Y_N == "yes" ]]; then
     arch-chroot "$MOUNT_POINT" ufw allow ssh

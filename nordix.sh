@@ -628,7 +628,6 @@ SET_TIMEZONE="${SCRIPT_DIR}/tui/select-timezone.sh"
 #                       Done!                            #
 ##======================================================##
 
-##########################################################
 ######################- PART5 -###########################
 #
 #
@@ -677,6 +676,7 @@ source "${SCRIPT_DIR}/lib/base-package-list.conf"
 } | dialog --clear --colors --color-mode 2\
     --backtitle "$BACKTITLE" \
     --progressbox "\Zb\Z4Installing the base system" 19 70
+
 ##======================================================##
 #                       Done!                            #
 ##======================================================##
@@ -685,14 +685,55 @@ source "${SCRIPT_DIR}/lib/base-package-list.conf"
 #
 # creating user and configure the home directory
 # Source the user install/setup script
-source "${SCRIPT_DIR}/install-scripts/user-config.sh"
+source "${SCRIPT_DIR}/config/user.conf"
+source "${SCRIPT_DIR}/install-scripts/install-user.sh"
 
-clear
-gum_box "Configuring user before continuing the installation"
 
-# Run the user install/setup script
+# SHow the user some steps and info
+{
+echo "# initializing the home directory"
+sleep 1
+echo "# creating user"
+sleep 1
+echo "# creating user password"
+sleep 1
+echo "# creating root password"
+sleep 1
+echo "# add user to the groups\nwheel,audio,video,storage,render,optical,input,games"
+sleep 1
 install_user
+echo "Done!"
+sleep 2
+} | dialog --clear --colors --color-mode 2\
+    --backtitle "$BACKTITLE" \
+    --progressbox "\Zb\Z4Creating user, password and the home directory" 15 90
 
-######################- PART6 -###########################
+
+
+######################- PART8 -###########################
 #
 # Continue with the installation
+                            
+
+
+
+/etc/environment.d/
+WLR_DRM_DEVICES=/dev/dri/card1   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,10 +1,9 @@
 #!/bin/bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUTPUT_FILE="${SCRIPT_DIR}/../config/extra-pkg-office-utils.conf"
+OUTPUT_FILE="${SCRIPT_DIR}/../config/extra-pkg-utils.conf"
 BACKTITLE="Nordix Installer"
 
 clear
-
 
 handle_interrupt() {
     dialog --clear \
@@ -16,10 +15,34 @@ handle_interrupt() {
 }
 trap handle_interrupt INT TERM QUIT HUP
 
+# package for printers
+CUPS=(
+cups
+libcups
+libcupsfilters
+cups-filters
+cups-browsed
+cups-pdf
+cups-pk-helper
+system-config-printer
+pappl
+bluez-cups
+lib32-libcups
+)
 
+# package for scanners
+SANE=(
+sane
+sane-airscan
+colord-sane
+ksanecore
+libksane 
+)
+
+# menu options
 OPTIONS=(
-    "LibreOffice - Completely featured office suite."
-    "PeaZip - File and archive manager application features volume spanning, compression and authenticated encryption."
+    "Cups - Priner support (OpenPrinting CUPS)"
+    "Sane - Scanner support (Scanner Access Now Easy)"
     "Qbittorrent - BitTorrent client."
 )
 
@@ -28,7 +51,7 @@ while true; do
         --backtitle "$BACKTITLE" \
         --colors --color-mode 2 \
         --title "\ZbExtra Packages" \
-        --msgbox "Extra package selection: Office & Utilities" 5 50
+        --msgbox "Extra package selection: Utilities" 5 50
 
     menu_args=()
     i=1
@@ -42,7 +65,7 @@ while true; do
         --backtitle "$BACKTITLE" \
         --title "\Zb\Z0Extra Packages" \
         --colors --color-mode 2 \
-        --stdout --checklist "\Zb\Z4Utilities" 12 130 4 "${menu_args[@]}")
+        --stdout --checklist "\Zb\Z4Utilities" 10 70 4 "${menu_args[@]}")
 
     opt_list=()
     for o in "${OPTIONS[@]}"; do
@@ -50,15 +73,12 @@ while true; do
         opt_list+=("$o")
     done
 
+    # Build option list without empties
     selected_opts=()
     exit_selected=false
     for tag in $selected_tags; do
         opt="${opt_list[$((tag-1))]}"
-        if [[ "$opt" == "Exit" ]]; then
-            exit_selected=true
-        else
-            selected_opts+=("$opt")
-        fi
+        selected_opts+=("$opt")
     done
 
     if $exit_selected || [ ${#selected_opts[@]} -eq 0 ]; then
@@ -68,19 +88,19 @@ while true; do
             --msgbox "Maybe next time" 5 20
         break
     fi
-
-    confirm_text=$(printf "%s\n" "${selected_opts[@]}")
+   
+    confirm_text=$(printf "# %s\n" "${selected_opts[@]}")
     if dialog --clear \
         --backtitle "$BACKTITLE" \
         --title "\ZbConfirm Packages" \
         --yes-label "I want PKG" \
-        --yesno "Confirm package(s):\n$confirm_text" 15 70 2>&1 >/dev/tty; then
+        --yesno "$confirm_text" 9 60; then
         > "${OUTPUT_FILE}"
         for line in "${selected_opts[@]}"; do
             case "$line" in
-                "LibreOffice - Completely featured office suite.")                                                                   echo "PKG-OU1=libreoffice" >> "${OUTPUT_FILE}" ;;
-                "PeaZip - File and archive manager application features volume spanning, compression and authenticated encryption.") echo "PKG-OU2=peazip" >> "${OUTPUT_FILE}" ;;
-                "Qbittorrent - BitTorrent client.")                                                                                  echo "PKG-OU3=qbittorrent" >> "${OUTPUT_FILE}" ;;
+                "Cups"*)                            echo "${CUPS[@]}"  >> "${OUTPUT_FILE}" ;;
+                "Sane"*)                            echo "${SANE[@]}"  >> "${OUTPUT_FILE}" ;;
+                "Qbittorrent - BitTorrent client.") echo "qbittorrent" >> "${OUTPUT_FILE}" ;;
             esac
         done
         break
