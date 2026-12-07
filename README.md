@@ -3,8 +3,8 @@
 The Nordix installer is written in pure Bash with dialog tui, follows a modular structure to make it easier to debug and replace features.
 Nordix greatly respects the old message we inherited from the Unix beginnings "Do one thing and do it well".
 
-This will function on both server/headless install and regular desktop install, grafichal installer will not be in the first Nordix version
-- later on i think i write a installer i RUST and egui
+This will function on both server/headless install and regular desktop install, graphical installer will not be in the first Nordix version
+- later on i think i write a installer i Rat and egui
 
 ---
 
@@ -18,7 +18,6 @@ This will function on both server/headless install and regular desktop install, 
  - Mirror (2 Drives)
  - Stripe + Mirror (2 x 2) 
  - RAIDZ (RAID5)
- - RAIDZ2
  - RAIDZ2
  - RAIDZ3
 
