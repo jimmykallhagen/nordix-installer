@@ -22,6 +22,9 @@ arch-chroot /mnt useradd -U -G wheel,audio,video,storage,render,optical,input,ga
 arch-chroot /mnt chpasswd <<< "$_USER_NAME:$_USER_PASSWD"
 arch-chroot /mnt chpasswd <<< "root:$_USER_PASSWD"
 
+# add user to the sudo group
+echo "$_USER_NAME ALL=(ALL:ALL) ALL" >> /mnt/etc/sudoers
+
 # set permissions on home directory
 chown -R "$_USER_NAME:$_USER_NAME" "/mnt/home/$_USER_NAME"
 chmod 750 "/mnt/home/$_USER_NAME"

@@ -20,7 +20,7 @@ OPTIONS=(
     '\Zb\Z1AMD - amdgpu'
     '\Zb\Z4Intel - i915'
     '\Z2NVIDIA - nvidia-open (Turing/Ampere/Ada/Blackwell: 16xx,20xx,30xx,40xx,50xx)'
-    '\Z2Legacy NVIDIA - nvidia-580xx (Maxwell/Pascal/Volta: GTX900,10xx,Titan)'
+    '\Z2Legacy: NVIDIA - nvidia-580xx (Maxwell/Pascal/Volta: GTX900,10xx,Titan)'
     '\Z2Laptop: NVIDIA - nvidia-open (Turing/Ampere/Ada/Blackwell: 16xx,20xx,30xx,40xx,50xx)'
     '\Z2Laptop: Legacy NVIDIA - nvidia-580xx (Maxwell/Pascal/Volta: GTX900,10xx,Titan)'
 )
@@ -45,12 +45,12 @@ while true; do
 
     # convert the selected options to the varible the package installer later will use
     case "$CHOICE" in
-        *"AMD - amdgpu")                                                                          GPU="AMD" ;;
-        *"Intel - i915")                                                                          GPU="INTEL" ;;
-        *"Legacy NVIDIA - nvidia-580xx (Maxwell/Pascal/Volta: GTX900,10xx,Titan)")                GPU="LEGACY-NVIDIA" ;;
-        *"NVIDIA - nvidia-open (Turing/Ampere/Ada/Blackwell: 16xx,20xx,30xx,40xx,50xx)")          GPU="NVIDIA" ;;
-        *"Laptop: Legacy NVIDIA - nvidia-580xx (Maxwell/Pascal/Volta: GTX900,10xx,Titan)")        GPU="LAPTOP-LEGACY-NVIDIA" ;;
-        *"Laptop: NVIDIA - nvidia-open (Turing/Ampere/Ada/Blackwell: 16xx,20xx,30xx,40xx,50xx)")  GPU="LAPTOP-NVIDIA" ;;
+        *"AMD - amdgpu")          GPU="AMD-INTEL" ;;
+        *"Intel - i915")          GPU="AMD-INTEL" ;;
+        *"NVIDIA - nvidia-open"*) GPU="NVIDIA" ;;
+        *"Legacy: NVIDIA"*)       GPU="LEGACY-NVIDIA" ;;
+        *"Laptop: NVIDIA"*)       GPU="LAPTOP-NVIDIA" ;;
+        *"Laptop: Legacy"*)       GPU="LAPTOP-LEGACY-NVIDIA" ;;
     esac
 
     if dialog --clear \

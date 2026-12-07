@@ -689,7 +689,7 @@ source "${SCRIPT_DIR}/config/user.conf"
 source "${SCRIPT_DIR}/install-scripts/install-user.sh"
 
 
-# SHow the user some steps and info
+# Show the user some steps and info
 {
 echo "# initializing the home directory"
 sleep 1
@@ -713,9 +713,73 @@ sleep 2
 ######################- PART8 -###########################
 #
 # Continue with the installation
-                            
+#
 
+# Source the package list
+ ${SCRIPT_DIR}/lib/package-list.conf                        
 
+# Source selected GPU
+ ${SCRIPT_DIR}/config/gpu.conf
+
+    # Show the installetion steps for the user
+{
+    echo "# Installing Arch Linux LTS kernel"
+    pacstrap /mnt "${KERNEL_PKG[@]}"
+    
+    echo "# Installing base package"
+    pacstrap /mnt "${base_arch_packages[@]}"
+       
+    echo "# Installing desktop environment"
+    pacstrap /mnt "${desktop_env[@]}"
+ 
+    echo "# Installing complement pkg"
+    pacstrap /mnt "${complemet_pkg[@]}"
+
+#-------------------------------GPU-------------------------------#             
+            # check if the user have choosen amd or intel gpu
+            if [[ "$GPU" == "AMD-INTEL" ]]; then
+               echo "# Installing AMD/Intel driver: mesa-tkg-git (Frogging-Family)"
+               pacstrap /mnt "${amd_intel_pkg[@]}"
+            fi
+       
+# A hint that the installer may take some time here
+echo "__________________________________________________________________________________\nThis part of the installetion including DKMS and compile, it can take some minutes"
+
+            # check if the user have choosen amd or intel gpu
+            if [[ "$GPU" == "AMD-INTEL" ]]; then
+               echo "# Installing AMD/Intel driver: mesa-tkg-git (Frogging-Family)"
+               pacstrap /mnt "${amd_intel_pkg[@]}"
+            fi
+ 
+            # check if the user have choosen Nvidia
+            if [[ "$GPU" == "NVIDIA" ]]; then
+               echo "# Installing Nvidia driver"
+               pacstrap /mnt "${nvidia_pkg[@]}"
+            fi
+
+            # check if the user have choosen legacy nvidia
+            if [[ "$GPU" == "LEGACY-NVIDIA" ]]; then
+               echo "# Installing Nvidia driver"
+               pacstrap /mnt "${legacy_nvidia_pkg[@]}"
+            fi
+
+            # check if the user have choosen Nvidia
+            if [[ "$GPU" == "LAPTOP-NVIDIA" ]]; then
+               echo "# Installing Nvidia driver with Nvidia Prime"
+               pacstrap /mnt "${laptop_nvidia_pkg[@]}"
+            fi
+
+            # check if the user have choosen legacy nvidia
+            if [[ "$GPU" == "LAPTOP-LEGACY-NVIDIA" ]]; then
+               echo "# Installing Nvidia driver with Nvidia Prime"
+               pacstrap /mnt "${legacy_nvidia_pkg[@]}"
+            fi
+#-----------------------------------------------------------------#             
+
+    echo "# Installing ZFS kernel modul(DKMS)"
+    pacstrap /mnt "${zfs_pkg[@]}"
+        
+    }
 
 /etc/environment.d/
 WLR_DRM_DEVICES=/dev/dri/card1   
