@@ -778,8 +778,15 @@ echo "__________________________________________________________________________
 
     echo "# Installing ZFS kernel modul(DKMS)"
     pacstrap /mnt "${zfs_pkg[@]}"
-        
+    
+    echo "# Compiling nordix-optimized-ananicy-cpp"    
+    "${SCRIPT_DIR}/install-scripts/aur-install.sh"
+    echo "Done!"
+    sleep 2
     }
+
+
+
 
 /etc/environment.d/
 WLR_DRM_DEVICES=/dev/dri/card1   

@@ -6,11 +6,12 @@ CONFIG_DIR="${SCRIPT_DIR}/../config"
 BOOT_CONF="${CONFIG_DIR}/selected_boot_drive.conf"
 DRIVES_CONF="${CONFIG_DIR}/selected_drives.conf"
 ZPOOL_DEVICES_CONF="${CONFIG_DIR}/zpool_devices.conf"
+BOOT_PART_CONF="${CONFIG_DIR}/boot_partition.conf"
 
 CONFIG_FILES=(
     "$CONFIG_DIR/selected_drives.conf"
     "$CONFIG_DIR/selected_boot_drive.conf"
-    "$CONFIG_DIR/selected-special-drives.conf"
+    "$CONFIG_DIR/selected-special-drive.conf"
     "$CONFIG_DIR/selected-l2arc-drive.conf"
     "$CONFIG_DIR/selected-slog-drive.conf"
 )
@@ -46,7 +47,6 @@ for conf in "${CONFIG_FILES[@]}"; do
     done < "$conf"
  done
 
-log() { :; }
 
 # By-id partition path, e.g. /dev/disk/by-id/ata-XXX -> /dev/disk/by-id/ata-XXX-part1
 byid_part_dev() {
@@ -103,8 +103,11 @@ format_boot_partition() {
     if [[ ! -b "$part_dev" ]]; then
         exit 1
     fi
-
+    
+    # Formatting the boot part
     mkfs.vfat -F 32 -n BOOT "$part_dev" > /dev/null 2>&1
+    # Write to file the part that needed to be mounted later
+    echo "$part_dev" > "$BOOT_PART_CONF"
 }
 
 partition_pool_drive_for_boot() {
@@ -142,11 +145,11 @@ pool_drives=()
 parse_drives_file "$DRIVES_CONF" pool_drives
 
 if [[ -f "$BOOT_CONF" ]]; then
-    log "Boot configuration detected"
+    # Boot configuration detected
     parse_drives_file "$BOOT_CONF" boot_drives
-    log "Parsed boot drives: ${boot_drives[*]:-none}"
+    # Parsed boot drives
     parse_drives_file "$DRIVES_CONF" pool_drives
-    log "Parsed pool drives: ${pool_drives[*]:-none}"
+    # Parsed pool drives
     declare -A boot_seen
     declare -A pool_seen
     uniq_boot=()
@@ -179,7 +182,7 @@ if [[ -f "$BOOT_CONF" ]]; then
     done
 
     if $overlap_found; then
-        log "Boot drive overlaps with pool drives - using combined boot+ZFS partitioning"
+        # Boot drive overlaps with pool drives - using combined boot+ZFS partitioning
         declare -A processed
         for d in "${uniq_pool[@]}"; do
             if [[ -n "${boot_map[$d]:-}" ]]; then
@@ -197,16 +200,15 @@ if [[ -f "$BOOT_CONF" ]]; then
             fi
         done
     else
-        log "Separate boot drive configuration detected"
+        # Separate boot drive configuration detected
         for d in "${uniq_boot[@]}"; do
             format_boot_partition "$d"
         done
         root_devices=("${uniq_pool[@]}")
     fi
 else
-    log "No separate boot drive, boot will be on first pool drive"
+    #  No separate boot drive, boot will be on first pool drive
     if [[ ${#pool_drives[@]} -eq 0 ]]; then
-        log "Error: no pool drives found"
         exit 1
     fi
     # Deduplicate pool drives
@@ -229,13 +231,10 @@ fi
 # Export ROOT_DISK for callers
 ROOT_DISK="${root_devices[*]}"
 export ROOT_DISK
-log "ROOT_DISK set to: $ROOT_DISK"
 
+# Wrote device list to ZPOOL_DEVICES_CONF
 # Persist for later scripts
 > "$ZPOOL_DEVICES_CONF"
 for dev in "${root_devices[@]}"; do
   echo "$dev" >> "$ZPOOL_DEVICES_CONF"
 done
-log "Wrote device list to $ZPOOL_DEVICES_CONF"
-
-log " complete"

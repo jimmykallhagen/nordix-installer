@@ -13,7 +13,7 @@ OPTIONS=(
     "Heroic - An Open source Launcher for Epic, Amazon and GOG Games"
     "umu-launcher - To run Proton with fixes outside of Steam"
     "Faugus launcher - A simple and lightweight app for running Windows games using UMU-Launcher"
-    "Universe - Gathers your games from Steam, Epic, and GOG in a console-like environment"
+    "Universe & Universe Desktop - Gathers your games from Steam, Epic, GOG and emulators in a console-like environment"
     "ProtonPlus - Install and manage custom Proton and wine versions for Steam, Lutris and Heroic"
     "Gamescope - SteamOS compositor"
     "Goverlay - Gaming overlay for Steam, Lutris, Heroic and more"
@@ -90,7 +90,7 @@ while true; do
                 "Heroic"*)                                           echo "heroic-games-launcher-git" >> "${OUTPUT_FILE}" ;;
                 "umu-launcher"*)                                     echo "umu-launcher" >> "${OUTPUT_FILE}" ;;
                 "Faugus launcher"*)                                  echo "faugus-launcher" >> "${OUTPUT_FILE}" ;;
-                "Universe"*)                                         echo "universe" >> "${OUTPUT_FILE}" ;;
+                "Universe"*)                                         echo "universe universe-desktop" >> "${OUTPUT_FILE}" ;;
                 "ProtonPlus"*)                                       echo "protonplus" >> "${OUTPUT_FILE}" ;;
                 "Gamescope - SteamOS compositor")                    echo "gamescope" >> "${OUTPUT_FILE}" ;;
                 "Goverlay"*)                                         echo "goverlay" >> "${OUTPUT_FILE}" ;;

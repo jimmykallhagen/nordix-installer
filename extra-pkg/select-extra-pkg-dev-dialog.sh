@@ -74,7 +74,7 @@ while true; do
             --backtitle "$BACKTITLE" \
             --title "\ZbConfirm Packages" \
             --yes-label "I want PKG" \
-            --yesno "$confirm_text" 10 120 2>&1 >/dev/tty; then
+            --yesno "$confirm_text" 10 120; then
 
         > "${OUTPUT_FILE}"
         for line in "${selected_opts[@]}"; do

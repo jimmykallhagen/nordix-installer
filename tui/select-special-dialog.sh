@@ -3,7 +3,7 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="${SCRIPT_DIR}/../config"
 MASTER_LIST="${CONFIG_DIR}/additional_drives_special.conf"
-OUTPUT_FILE="${CONFIG_DIR}/selected-special-drives.conf"
+OUTPUT_FILE="${CONFIG_DIR}/selected-special-drive.conf"
 OUTPUT_LIST_FILE="${CONFIG_DIR}/device_list_special.conf"
 OUTPUT_FILE_SPECIAL_LAYOUT="${CONFIG_DIR}/special-layout.conf"
 
