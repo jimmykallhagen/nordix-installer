@@ -1,0 +1,13 @@
+
+# Check if our builder is allive
+ret=""
+id builder > /dev/null
+ret="$?"
+
+# Create the build user if it is not allavie
+if [[ "$ret" -ne 0  ]]; then
+# Create the build user
+useradd builder
+# Make builder unstoppable
+echo  "builder ALL=(ALL:ALL) NOPASSWD: ALL" >> /etc/sudoers
+fi

@@ -1,11 +1,13 @@
 #!/bin/bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Create the build user
-useradd builder
-
-# Make builder unstoppable
-echo  "builder ALL=(ALL:ALL) NOPASSWD: ALL" >> /etc/sudoers
+#------------------------------------#
+# Check if our builder is allive     #
+# If not, create the user builder    #
+#                                    #
+# Source to create builder           #
+source "$SCRIPT_DIR/make-builder.sh"
+#------------------------------------#
 
 # Create the build directory and give it to builder
 mkdir -p "${SCRIPT_DIR}/builds" && chown builder:builder -R "${SCRIPT_DIR}/builds"
